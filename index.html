@@ -157,12 +157,14 @@ input,select,textarea{min-width:0;max-width:100%}
 input[type=date],input[type=time],input[type=month]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:47px;line-height:1.2;text-align:left}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-height:1.2em;margin:0}
 .row>*{min-width:130px;max-width:100%}
-:root{--eat:#dde8fb;--eatink:#1f3f80;--walk:#e6f4d7;--walkink:#3d6b14;--bfast:#fbefc9;--bfastink:#7a5a00}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--eat:#1f2a47;--eatink:#a9bffa;--walk:#2c3a1c;--walkink:#c3e59a;--bfast:#3d321a;--bfastink:#f2d27a}}
-:root[data-theme="dark"]{--eat:#1f2a47;--eatink:#a9bffa;--walk:#2c3a1c;--walkink:#c3e59a;--bfast:#3d321a;--bfastink:#f2d27a}
+:root{--eat:#dde8fb;--eatink:#1f3f80;--walk:#e6f4d7;--walkink:#3d6b14;--bfast:#fbefc9;--bfastink:#7a5a00;--xm:#f1e1f7;--xmink:#7a2e8f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--eat:#1f2a47;--eatink:#a9bffa;--walk:#2c3a1c;--walkink:#c3e59a;--bfast:#3d321a;--bfastink:#f2d27a;--xm:#3a2242;--xmink:#e3b4f2}}
+:root[data-theme="dark"]{--eat:#1f2a47;--eatink:#a9bffa;--walk:#2c3a1c;--walkink:#c3e59a;--bfast:#3d321a;--bfastink:#f2d27a;--xm:#3a2242;--xmink:#e3b4f2}
 .day.eat{background:var(--eat);color:var(--eatink)}
 .day.walk{background:var(--walk);color:var(--walkink)}
 .day.bfast{background:var(--bfast);color:var(--bfastink)}
+.day.xm{background:var(--xm);color:var(--xmink)}
+.day .ev.k_xm{--c:var(--xmink)}
 .day .ev.k_bfast{--c:var(--bfastink)}
 .day .ev.k_walk{--c:var(--walkink)}
 .sug.on{background:var(--accent);color:#fff;border-color:transparent}
@@ -204,6 +206,42 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 .aptChev{color:var(--accent);font-size:20px;transition:transform .2s}
 .aptBox[open] .aptChev{transform:rotate(180deg)}
 .aptBox[open] summary{margin-bottom:6px}
+/* Wichtel Planer */
+.vsw{display:flex;gap:10px;margin:0 0 12px}
+.vsw button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 8px;border-radius:16px;border:2px solid transparent;background:var(--bg);color:var(--mute);font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.vsw button span{overflow:hidden;text-overflow:ellipsis}
+.vsw button svg{flex:none}
+.vsw button.on{background:var(--card);color:var(--ink);border-color:var(--ink)}
+.vsw button:active{opacity:.7}
+.wd{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wd:last-child{border-bottom:0}
+.wd .n{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--bg);color:var(--ink)}
+.wd.plan .n{background:var(--visit);color:var(--visitink)}
+.wd.done .n{background:var(--free);color:var(--freeink)}
+.wd.today{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:12px;padding:10px 8px;border-bottom-color:transparent}
+.wd.today .n{outline:2px solid var(--accent)}
+.wd.past{opacity:.55}
+.wd .m{flex:1;min-width:0}
+.wd .m small{display:block;color:var(--mute);font-size:12.5px}
+.wd .m b{display:block;font-size:15px;line-height:1.3}
+.wd .m b.open{color:var(--mute);font-weight:500;font-style:italic}
+.wd .m .need{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.wd.done .m b{text-decoration:line-through;color:var(--mute)}
+.wnow{background:var(--bg);border-radius:14px;padding:12px;margin-top:10px}
+.wnow small{display:block;color:var(--accent);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.wnow b{display:block;font-size:16px;margin-top:3px}
+.wnow .need{display:block;font-size:13.5px;color:var(--mute);margin-top:3px}
+.wnow .ck{margin-top:8px}
+/* Geschenke als Kacheln pro Person */
+.gtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.gtile{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px;font:inherit;color:var(--ink);cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:3px}
+.gtile:active{opacity:.7}
+.gtile .n{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtile .x{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtile .chip{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;margin-top:6px;background:var(--card);color:var(--mute)}
+.gtile .chip.part{background:var(--bfast);color:var(--bfastink)}
+.gtile .chip.ok{background:var(--free);color:var(--freeink)}
+.gtile.done .n{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -245,6 +283,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
         <span><i style="background:var(--bfast)"></i>Frühstück</span>
         <span><i style="background:var(--eat)"></i>Essen gehen</span>
         <span><i style="background:var(--walk)"></i>Walk</span>
+        <span><i style="background:var(--xm)"></i>Weihnachtsmarkt</span>
         <span><i style="border:2px solid var(--accent);background:transparent"></i>In der Wohnung</span>
       </div>
       <div class="note">Tippe auf einen Tag, um ihn zu bearbeiten. Pro Tag sind mehrere Termine möglich, zum Beispiel mittags die Oma und abends Freunde. Tage ohne Eintrag zählen innerhalb der Mietzeit als frei.</div>
@@ -321,6 +360,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 
   <!-- ADVENTSKALENDER -->
   <section id="p_adv" class="hide">
+    <div class="vsw" id="advSeg">
+      <button type="button" data-v="cal" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M8 3v3M16 3v3M8.5 13h2M13.5 13h2M8.5 16.5h2M13.5 16.5h2"/></svg><span>Adventskalender</span></button>
+      <button type="button" data-v="wi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18.5 11.2 4.6c.3-.7 1.3-.7 1.6 0L19 18.5"/><path d="M3.5 18.5h17v1.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/><circle cx="12" cy="3" r="1.4"/><path d="M8 13.5h8"/></svg><span id="advSegWi">Wichtelplaner</span></button>
+    </div>
+    <div id="advCal">
     <div class="card">
       <h2 id="advTitle">Adventskalender</h2>
       <label for="advName">Für wen</label>
@@ -359,6 +403,35 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
       </div>
       <div style="margin-top:12px"><button class="btn" id="ideaAdd" style="width:100%">Idee hinzufügen</button></div>
       <div class="note">Sammle hier Ideen und verteile sie später mit einem Tipp auf ein Türchen.</div>
+    </div>
+    </div>
+
+    <div id="advWi" class="hide">
+      <div class="card">
+        <h2 id="wiTitle">Wichtel Ben</h2>
+        <label for="wiName">Name des Wichtels</label>
+        <input id="wiName" type="text" placeholder="Ben">
+        <div class="bar"><i id="wiBar" style="width:0"></i></div>
+        <div class="note" id="wiSum" style="margin:4px 0 0"></div>
+        <div id="wiNow"></div>
+      </div>
+
+      <div class="card">
+        <h2>Jeden Tag planen</h2>
+        <div id="wiDays"></div>
+        <div class="note">Tippe auf einen Tag, um einzutragen, was der Wichtel macht und was ihr dafür braucht. Haken setzen, sobald es aufgebaut ist.</div>
+      </div>
+
+      <div class="card">
+        <h2>Wichtel Ideen</h2>
+        <div id="wiIdeas"></div>
+        <label for="wiIdeaIn">Neue Idee</label>
+        <input id="wiIdeaIn" type="text" placeholder="z. B. Schneeballschlacht mit Watte">
+        <div style="margin-top:12px"><button class="btn" id="wiIdeaAdd" style="width:100%">Idee hinzufügen</button></div>
+        <div class="mute" style="margin-top:14px">Vorschläge zum Antippen</div>
+        <div class="chips" id="wiSug"></div>
+        <div class="note">Sammle hier Ideen und verteile sie mit „Zum Tag“ oder direkt beim Bearbeiten eines Tages.</div>
+      </div>
     </div>
   </section>
 
@@ -452,6 +525,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
       <option value="bfast">Frühstück</option>
       <option value="eat">Essen gehen</option>
       <option value="walk">Walk</option>
+      <option value="xm">Weihnachtsmarkt</option>
       <option value="free">Notiz, Tag bleibt frei</option>
     </select>
     <div class="row">
@@ -462,6 +536,37 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
       <button class="btn" id="dSave">Termin hinzufügen</button>
       <button class="btn ghost" id="dCancel">Schließen</button>
     </div>
+  </div>
+</div>
+
+<div class="sheet" id="gsheet">
+  <div class="box">
+    <h3 id="gsTitle"></h3>
+    <div class="note" id="gsSum" style="margin:0 0 6px"></div>
+    <div id="gsList"></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="gsAdd">Geschenk hinzufügen</button>
+      <button class="btn ghost" id="gsClose">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="wsheet">
+  <div class="box">
+    <h3 id="wTitle"></h3>
+    <label for="wText">Was macht der Wichtel?</label>
+    <input id="wText" type="text" placeholder="z. B. Spuren aus Mehl in der Küche">
+    <div id="wPick"></div>
+    <label for="wNeed">Was wird gebraucht? (optional)</label>
+    <input id="wNeed" type="text" placeholder="z. B. Mehl, Pinsel, kleiner Brief">
+    <div class="gc" style="margin-top:12px">
+      <label class="ck"><input type="checkbox" id="wDone"> Aufgebaut</label>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="wSave">Speichern</button>
+      <button class="btn ghost" id="wCancel">Schließen</button>
+    </div>
+    <div style="margin-top:10px"><button class="btn danger small" id="wClear">Tag leeren</button></div>
   </div>
 </div>
 
@@ -606,10 +711,10 @@ window.TAGWERK_FIREBASE={
     items=sortItems(items);
     if(!items.length){delete X.days[s];return;}
     var has=function(k){return items.some(function(i){return i.st===k;});};
-    var st=has("visit")?"visit":(has("bfast")?"bfast":(has("eat")?"eat":(has("walk")?"walk":(has("busy")?"busy":"free"))));
+    var st=has("visit")?"visit":(has("bfast")?"bfast":(has("eat")?"eat":(has("walk")?"walk":(has("xm")?"xm":(has("busy")?"busy":"free")))));
     X.days[s]={s:st,t:items.map(function(i){return i.t;}).filter(Boolean).join(", "),items:items};
   }
-  function itemLabel(st){return st==="visit"?"Besuch":(st==="bfast"?"Frühstück":(st==="eat"?"Essen gehen":(st==="walk"?"Walk":(st==="busy"?"Belegt":"Notiz"))));}
+  function itemLabel(st){return st==="visit"?"Besuch":(st==="bfast"?"Frühstück":(st==="eat"?"Essen gehen":(st==="walk"?"Walk":(st==="xm"?"Weihnachtsmarkt":(st==="busy"?"Belegt":"Notiz")))));}
   var editItem=null;
   function setForm(it){
     editItem=it?it.id:null;
@@ -678,7 +783,7 @@ window.TAGWERK_FIREBASE={
   /* Weihnachten teilen */
   function report(){
     var L=["Heimspiel "+X.year+(X.aptName?": "+X.aptName:"")];
-    if(!(X.aptFrom&&X.aptTo)){L.push("Die Mietzeit der Ferienwohnung ist noch nicht eingetragen.");giftLines(L);packLines(L);advLines(L);bfLines(L);jbLines(L);return L.join("\n");}
+    if(!(X.aptFrom&&X.aptTo)){L.push("Die Mietzeit der Ferienwohnung ist noch nicht eingetragen.");giftLines(L);packLines(L);advLines(L);wiLines(L);bfLines(L);jbLines(L);return L.join("\n");}
     L.push("Ferienwohnung gemietet vom "+deDate(X.aptFrom)+" bis "+deDate(X.aptTo));
     var free=[],booked=[],d=parse(X.aptFrom),end=parse(X.aptTo);
     while(d<=end){
@@ -692,7 +797,7 @@ window.TAGWERK_FIREBASE={
     L.push("Noch frei ("+free.length+" Tage): "+(free.length?free.join(", "):"keine"));
     if(booked.length){L.push("");L.push("Schon verplant:");booked.forEach(function(b){L.push(b);});}
     giftLines(L);
-    packLines(L);advLines(L);bfLines(L);jbLines(L);
+    packLines(L);advLines(L);wiLines(L);bfLines(L);jbLines(L);
     return L.join("\n");
   }
   function giftLines(L){
@@ -741,33 +846,53 @@ window.TAGWERK_FIREBASE={
     $("giftSum").textContent=n?(bought+" von "+n+" gekauft, "+wrapped+" eingepackt"+(sum?". Geschätzte Kosten: "+eur(sum):"")):"Noch keine Geschenke auf der Liste.";
     $("gPersonList").innerHTML=uniq(g.map(function(x){return x.person;}).concat([advName()],people(),(X.giftIdeas||[]).map(function(x){return x.person;}))).map(function(v){return '<option value="'+esc(v)+'">';}).join("");
     $("gFromList").innerHTML=uniq(g.map(function(x){return x.from;}).concat((X.giftIdeas||[]).map(function(x){return x.from;}))).map(function(v){return '<option value="'+esc(v)+'">';}).join("");
-    var key=function(x){return gs==="from"?(x.from||"Von uns"):(x.person||"Ohne Name");};
-    var list=g.filter(function(x){
-      if(gf==="buy")return !x.bought;
-      if(gf==="wrap")return x.bought&&!x.wrapped;
-      return true;
-    }).sort(function(a,b){
-      var ka=key(a).toLowerCase(),kb=key(b).toLowerCase();
-      if(ka!==kb)return ka<kb?-1:1;
-      var na=(gs==="from"?a.person:a.name||"").toLowerCase(),nb=(gs==="from"?b.person:b.name||"").toLowerCase();
-      return na<nb?-1:na>nb?1:0;
-    });
-    var h="",last=null;
-    list.forEach(function(x){
-      var k=key(x);
-      if(k!==last){h+='<div class="gp">'+(gs==="from"&&k!=="Von uns"?"Von ":"")+esc(k)+'</div>';last=k;}
-      var parts=[];
-      if(gs==="from")parts.push("Für "+(x.person||"Ohne Name"));
-      else if(x.from)parts.push("Von "+x.from);
-      if(x.price)parts.push(eur(x.price));
-      h+='<div class="gift'+(x.bought&&x.wrapped?" done":"")+'"><div class="gh"><div class="m"><b>'+esc(x.name)+'</b>'+(parts.length?'<small>'+esc(parts.join(" · "))+'</small>':'')+'</div><button class="btn ghost small" data-gedit="'+x.id+'">Ändern</button><button class="x" data-gdel="'+x.id+'" aria-label="Löschen">×</button></div>'+
-        '<div class="gc"><label class="ck"><input type="checkbox" data-g="bought" data-id="'+x.id+'"'+(x.bought?" checked":"")+'> Gekauft</label>'+
-        '<label class="ck"><input type="checkbox" data-g="wrapped" data-id="'+x.id+'"'+(x.wrapped?" checked":"")+'> Eingepackt</label></div></div>';
-    });
-    if(!list.length&&n)h='<div class="empty">'+(gf==="buy"?"Alles gekauft.":"Nichts mehr zu verpacken.")+'</div>';
-    $("giftList").innerHTML=h;
+    var groups={},order=[];
+    g.forEach(function(x){var k=(x.person||"").trim()||"Ohne Name",lk=k.toLowerCase();if(!groups[lk]){groups[lk]={name:k,items:[]};order.push(lk);}groups[lk].items.push(x);});
+    order.sort(function(a,b){return a<b?-1:a>b?1:0;});
+    var h=order.map(function(lk){
+      var gr=groups[lk],it=gr.items,c=it.length,b=it.filter(function(x){return x.bought;}).length,w=it.filter(function(x){return x.wrapped;}).length;
+      var chip,cls;
+      if(w===c){chip="Fertig";cls="ok";}
+      else if(b===c){chip=(c-w)+" zu verpacken";cls="part";}
+      else if(b>0){chip=b+" von "+c+" gekauft";cls="part";}
+      else{chip=c===1?"Zu kaufen":c+" zu kaufen";cls="";}
+      return '<button type="button" class="gtile'+(w===c?" done":"")+'" data-gp="'+esc(lk)+'"><span class="n">'+esc(gr.name)+'</span><span class="x">'+esc(it.map(function(x){return x.name;}).join(", "))+'</span><span class="chip '+cls+'">'+chip+'</span></button>';
+    }).join("");
+    $("giftList").innerHTML=h?'<div class="gtiles">'+h+'</div>':"";
+    if(gsOpen)renderGs();
     renderGiftIdeas();
   }
+  var gsOpen=null;
+  function gsItems(){return gifts().filter(function(x){return ((x.person||"").trim()||"Ohne Name").toLowerCase()===gsOpen;});}
+  function renderGs(){
+    var it=gsItems();
+    if(!it.length){gsClose();return;}
+    var nm=(it[0].person||"").trim()||"Ohne Name",b=it.filter(function(x){return x.bought;}).length,w=it.filter(function(x){return x.wrapped;}).length;
+    var sum=it.reduce(function(a,x){return a+(x.price||0);},0);
+    $("gsTitle").textContent=nm;
+    $("gsSum").textContent=it.length+(it.length===1?" Geschenk":" Geschenke")+", "+b+" gekauft, "+w+" eingepackt"+(sum?". "+eur(sum):"");
+    $("gsAdd").textContent="Geschenk für "+nm;
+    $("gsList").innerHTML=it.map(function(x){
+      var parts=[];if(x.from)parts.push("Von "+x.from);if(x.price)parts.push(eur(x.price));
+      return '<div class="gift'+(x.bought&&x.wrapped?" done":"")+'"><div class="gh"><div class="m"><b>'+esc(x.name)+'</b>'+(parts.length?'<small>'+esc(parts.join(" · "))+'</small>':'')+'</div><button class="btn ghost small" data-gedit="'+x.id+'">Ändern</button><button class="x" data-gdel="'+x.id+'" aria-label="Löschen">×</button></div>'+
+        '<div class="gc"><label class="ck"><input type="checkbox" data-g="bought" data-id="'+x.id+'"'+(x.bought?" checked":"")+'> Gekauft</label>'+
+        '<label class="ck"><input type="checkbox" data-g="wrapped" data-id="'+x.id+'"'+(x.wrapped?" checked":"")+'> Eingepackt</label></div></div>';
+    }).join("");
+  }
+  function gsClose(){gsOpen=null;$("gsheet").classList.remove("show");}
+  $("giftList").addEventListener("click",function(e){
+    var t=e.target.closest("[data-gp]");if(!t)return;
+    gsOpen=t.getAttribute("data-gp");renderGs();$("gsheet").classList.add("show");
+  });
+  $("gsClose").onclick=gsClose;
+  $("gsheet").onclick=function(e){if(e.target===$("gsheet"))gsClose();};
+  $("gsAdd").onclick=function(){
+    var it=gsItems(),nm=it.length?(it[0].person||""):"";
+    gsClose();if(typeof gForm==="function")gForm(null);
+    $("gPerson").value=nm;$("gName").value="";$("gPrice").value="";
+    try{$("gName").scrollIntoView({behavior:"smooth",block:"center"});}catch(err){}
+    $("gName").focus();
+  };
   var _rx=renderX;
   renderX=function(){_rx();renderGifts();};
   function gForm(x){
@@ -798,7 +923,7 @@ window.TAGWERK_FIREBASE={
     gEdit=null;$("gPerson").value="";$("gFrom").value="";$("gName").value="";$("gPrice").value="";
     $("gAdd").textContent="Geschenk hinzufügen";$("gCancel").classList.add("hide");
   };
-  $("giftList").addEventListener("change",function(e){
+  $("gsList").addEventListener("change",function(e){
     var t=e.target;if(!t.getAttribute("data-g"))return;
     var it=gifts().filter(function(x){return x.id===t.getAttribute("data-id");})[0];if(!it)return;
     var k=t.getAttribute("data-g");
@@ -807,11 +932,11 @@ window.TAGWERK_FIREBASE={
     if(k==="bought"&&!t.checked)it.wrapped=false;
     save();renderGifts();
   });
-  $("giftList").addEventListener("click",function(e){
+  $("gsList").addEventListener("click",function(e){
     var ed=e.target.closest("[data-gedit]");
     if(ed){
       var it=gifts().filter(function(x){return x.id===ed.getAttribute("data-gedit");})[0];
-      if(it){gForm(it);$("gName").scrollIntoView({behavior:"smooth",block:"center"});}
+      if(it){gsClose();gForm(it);$("gName").scrollIntoView({behavior:"smooth",block:"center"});}
       return;
     }
     var t=e.target.closest("[data-gdel]");if(!t)return;
@@ -1388,6 +1513,143 @@ window.TAGWERK_FIREBASE={
   var _rx5=renderX;
   renderX=function(){_rx5();aptSummary();};
 
+  /* Wichtel Planer: jeden Tag vom 1. bis 24. Dezember */
+  var WI_DAYS=24,wiEditDay=null,wiPickId=null;
+  var WI_SUG=["Wichteltür aufbauen","Brief vom Wichtel","Spuren aus Mehl","Schneeballschlacht mit Watte","Kakao Party mit Kuscheltieren","Schneemann aus Klopapier","Angeln im Waschbecken","Kekse backen und Krümel liegen lassen"];
+  function wi(){var w=X.wichtel||{};return {name:w.name==null?"Ben":w.name,days:w.days||{},ideas:w.ideas||[]};}
+  function wiW(){X.wichtel=X.wichtel||{};var w=X.wichtel;if(w.name==null)w.name="Ben";w.days=w.days||{};w.ideas=w.ideas||[];return w;}
+  function wiName(){var n=(wi().name||"").trim();return n||"Ben";}
+  function wiDate(n){return new Date(X.year,11,n);}
+  function wiDateTxt(n){var d=wiDate(n);return WDL[d.getDay()].slice(0,2)+" "+pad(n)+".12.";}
+  function wiToday(){return (now.getFullYear()===X.year&&now.getMonth()===11)?now.getDate():0;}
+  function wiHas(e){return !!(e&&String(e.t||"").trim());}
+  function renderWi(){
+    var w=wi(),days=w.days,nm=wiName(),today=wiToday(),plan=0,done=0,h="",k,e;
+    $("wiTitle").textContent="Wichtel "+nm;
+    if(document.activeElement!==$("wiName"))$("wiName").value=w.name;
+    for(k=1;k<=WI_DAYS;k++){
+      e=days[k];
+      var has=wiHas(e),isDone=has&&e.done;
+      if(has)plan++;if(isDone)done++;
+      var cls="wd"+(isDone?" done":(has?" plan":""))+(k===today?" today":"")+(today&&k<today?" past":"");
+      h+='<div class="'+cls+'"><span class="n">'+k+'</span><div class="m" data-wd="'+k+'"><small>'+wiDateTxt(k)+(k===today?" · Heute":"")+'</small>'+
+        (has?'<b>'+esc(e.t)+'</b>'+(e.need?'<span class="need">Braucht: '+esc(e.need)+'</span>':''):'<b class="open">Noch offen</b>')+'</div>'+
+        (has?'<label class="ck"><input type="checkbox" data-wdone="'+k+'"'+(isDone?" checked":"")+'></label>':'')+'</div>';
+    }
+    $("wiDays").innerHTML=h;
+    $("wiBar").style.width=Math.round(done/WI_DAYS*100)+"%";
+    $("wiSum").textContent=plan+" von "+WI_DAYS+" Tagen geplant, "+done+" aufgebaut.";
+    /* Heute und heute Nacht */
+    var nowH="";
+    function box(label,n){
+      var x=days[n];
+      return '<div class="wnow"><small>'+label+' · '+wiDateTxt(n)+'</small>'+(wiHas(x)?'<b>'+esc(x.t)+'</b>'+(x.need?'<span class="need">Braucht: '+esc(x.need)+'</span>':'')+'<label class="ck"><input type="checkbox" data-wdone="'+n+'"'+(x.done?" checked":"")+'> Aufgebaut</label>':'<b class="open" style="color:var(--mute);font-weight:500">Noch nichts geplant</b><div style="margin-top:8px"><button class="btn ghost small" data-wplan="'+n+'">Jetzt planen</button></div>')+'</div>';
+    }
+    var t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    if(today&&today<=WI_DAYS){
+      nowH+=box("Heute",today);
+      if(today<WI_DAYS)nowH+=box("Heute Nacht aufbauen für morgen",today+1);
+    }else if(t0<wiDate(1)){
+      nowH+=box("Erster Tag",1);
+    }
+    $("wiNow").innerHTML=nowH;
+    /* Ideen */
+    var ideas=w.ideas;
+    $("wiIdeas").innerHTML=ideas.length?ideas.map(function(x){
+      return '<div class="tx"><div class="m"><b>'+esc(x.t)+'</b></div><button class="btn ghost small" data-wi-to="'+x.id+'">Zum Tag</button><button class="x" data-wi-del="'+x.id+'" aria-label="Löschen">×</button></div>';
+    }).join(""):'<div class="empty">Noch keine Ideen gesammelt.</div>';
+    var used={};
+    ideas.forEach(function(x){used[x.t.toLowerCase()]=1;});
+    for(k=1;k<=WI_DAYS;k++)if(wiHas(days[k]))used[String(days[k].t).toLowerCase()]=1;
+    $("wiSug").innerHTML=WI_SUG.filter(function(t){return !used[t.toLowerCase()];}).map(function(t){return '<button type="button" class="sug" data-wsug="'+esc(t)+'">'+esc(t)+'</button>';}).join("");
+  }
+  function wiOpen(n){
+    var e=wi().days[n]||{};
+    wiEditDay=n;wiPickId=null;
+    $("wTitle").textContent="Tag "+n+" · "+WDL[wiDate(n).getDay()]+", "+pad(n)+".12.";
+    $("wText").value=e.t||"";$("wNeed").value=e.need||"";$("wDone").checked=!!e.done;
+    var ideas=wi().ideas;
+    $("wPick").innerHTML=ideas.length?'<div class="mute" style="margin-top:8px">Aus den Ideen übernehmen</div><div class="chips">'+ideas.map(function(x){return '<button type="button" class="sug" data-wpick="'+x.id+'">'+esc(x.t)+'</button>';}).join("")+'</div>':"";
+    $("wsheet").classList.add("show");
+  }
+  function wiClose(){$("wsheet").classList.remove("show");wiEditDay=null;wiPickId=null;}
+  $("advSeg").addEventListener("click",function(ev){
+    var b=ev.target.closest("[data-v]");if(!b)return;
+    var v=b.getAttribute("data-v");
+    document.querySelectorAll("#advSeg button").forEach(function(x){x.classList.toggle("on",x===b);});
+    window.scrollTo(0,0);
+    $("advCal").classList.toggle("hide",v!=="cal");
+    $("advWi").classList.toggle("hide",v!=="wi");
+    try{localStorage.setItem("heimspiel_adv_view",v);}catch(e){}
+  });
+  (function(){var v=null;try{v=localStorage.getItem("heimspiel_adv_view");}catch(e){}if(v==="wi")document.querySelector('#advSeg [data-v="wi"]').click();})();
+  $("wiName").onchange=function(){wiW().name=$("wiName").value.trim();save();renderWi();};
+  $("wiDays").addEventListener("click",function(ev){
+    var t=ev.target.closest("[data-wd]");if(t)wiOpen(+t.getAttribute("data-wd"));
+  });
+  function wiDoneChange(ev){
+    var n=ev.target.getAttribute("data-wdone");if(!n)return;
+    var e=wiW().days[n];if(!e)return;
+    e.done=ev.target.checked;save();renderWi();
+  }
+  $("wiDays").addEventListener("change",wiDoneChange);
+  $("wiNow").addEventListener("change",wiDoneChange);
+  $("wiNow").addEventListener("click",function(ev){var b=ev.target.closest("[data-wplan]");if(b)wiOpen(+b.getAttribute("data-wplan"));});
+  $("wPick").addEventListener("click",function(ev){
+    var b=ev.target.closest("[data-wpick]");if(!b)return;
+    var it=wi().ideas.filter(function(x){return x.id===b.getAttribute("data-wpick");})[0];if(!it)return;
+    wiPickId=it.id;$("wText").value=it.t;
+    $("wPick").querySelectorAll(".sug").forEach(function(x){x.classList.toggle("on",x===b);});
+  });
+  $("wSave").onclick=function(){
+    var w=wiW(),t=$("wText").value.trim();
+    if(!t){delete w.days[wiEditDay];}
+    else{
+      w.days[wiEditDay]={t:t,need:$("wNeed").value.trim(),done:$("wDone").checked};
+      if(wiPickId&&t===(w.ideas.filter(function(x){return x.id===wiPickId;})[0]||{}).t)w.ideas=w.ideas.filter(function(x){return x.id!==wiPickId;});
+    }
+    save();wiClose();renderWi();
+  };
+  $("wCancel").onclick=wiClose;
+  $("wsheet").onclick=function(ev){if(ev.target===$("wsheet"))wiClose();};
+  $("wClear").onclick=function(){
+    var w=wiW();
+    if(wiHas(w.days[wiEditDay])&&!confirm("Tag "+wiEditDay+" leeren?"))return;
+    delete w.days[wiEditDay];save();wiClose();renderWi();
+  };
+  function wiAddIdea(t){
+    t=String(t||"").trim();if(!t)return false;
+    wiW().ideas.push({id:newId(),t:t});save();renderWi();return true;
+  }
+  $("wiIdeaAdd").onclick=function(){if(wiAddIdea($("wiIdeaIn").value))$("wiIdeaIn").value="";else $("wiIdeaIn").focus();};
+  $("wiIdeaIn").addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();$("wiIdeaAdd").click();}});
+  $("wiSug").addEventListener("click",function(ev){var b=ev.target.closest("[data-wsug]");if(b)wiAddIdea(b.getAttribute("data-wsug"));});
+  $("wiIdeas").addEventListener("click",function(ev){
+    var del=ev.target.closest("[data-wi-del]"),to=ev.target.closest("[data-wi-to]"),w=wiW();
+    if(del){var id=del.getAttribute("data-wi-del");w.ideas=w.ideas.filter(function(x){return x.id!==id;});save();renderWi();return;}
+    if(!to)return;
+    var idea=w.ideas.filter(function(x){return x.id===to.getAttribute("data-wi-to");})[0];if(!idea)return;
+    var r=prompt("Für welchen Tag (1 bis "+WI_DAYS+")?");if(r===null)return;
+    var n=parseInt(r,10);
+    if(!(n>=1&&n<=WI_DAYS)){alert("Bitte eine Zahl von 1 bis "+WI_DAYS+" eingeben.");return;}
+    if(wiHas(w.days[n])&&!confirm("Tag "+n+" ist schon geplant mit: "+w.days[n].t+". Überschreiben?"))return;
+    w.days[n]={t:idea.t,need:"",done:false};
+    w.ideas=w.ideas.filter(function(x){return x.id!==idea.id;});
+    save();renderWi();
+  });
+  function wiLines(L){
+    var w=wi(),today=wiToday(),open=[],k;
+    var start=today||1;
+    for(k=start;k<=WI_DAYS&&open.length<3;k++){var e=w.days[k];open.push("Tag "+k+": "+(wiHas(e)?e.t+(e.need?" (braucht "+e.need+")":"")+(e.done?", aufgebaut":""):"noch offen"));}
+    var any=Object.keys(w.days).some(function(k){return wiHas(w.days[k]);});
+    if(!any&&!w.ideas.length)return;
+    if(today>WI_DAYS)return;
+    L.push("");L.push("Wichtel "+wiName()+", die nächsten Tage:");
+    open.forEach(function(x){L.push(x);});
+  }
+  var _rx6=renderX;
+  renderX=function(){_rx6();renderWi();};
+
   /* Packliste Ferienwohnung */
   var PACK_SUG=["Bettwäsche","Handtücher","Geschirrtücher","Spülmittel","Kaffee und Filter","Ladekabel","Gesellschaftsspiele","Hausschuhe"];
   function packs(){return X.pack||[];}
@@ -1459,6 +1721,7 @@ window.TAGWERK_FIREBASE={
     var c=JSON.parse(JSON.stringify(d));
     c.days=c.days||{};
     if(!c.advent&&X.advent)c.advent=X.advent;
+    if(!c.wichtel&&X.wichtel)c.wichtel=X.wichtel;
     if(!c.pack&&X.pack)c.pack=X.pack;
     if(!c.giftIdeas&&X.giftIdeas)c.giftIdeas=X.giftIdeas;
     if(!c.people&&X.people)c.people=X.people;
@@ -1479,7 +1742,7 @@ window.TAGWERK_FIREBASE={
     pushing=true;lastX=j;
     sharedDoc.set(JSON.parse(JSON.stringify(X))).catch(function(){syncMsg("Das Speichern im gemeinsamen Kalender hat nicht geklappt.");}).then(function(){pushing=false;if(pend){pend=false;pushX();}});
   }
-  function isEmptyX(x){var av=x.advent||{};return !x.aptFrom&&!x.aptTo&&!Object.keys(x.days||{}).length&&!(x.gifts||[]).length&&!Object.keys(av.days||{}).length&&!(av.ideas||[]).length&&!(x.pack||[]).length&&!(x.giftIdeas||[]).length&&!(x.bf||[]).length&&!((x.jb||{}).ideas||[]).length;}
+  function isEmptyX(x){var av=x.advent||{},wv=x.wichtel||{};return !Object.keys(wv.days||{}).length&&!(wv.ideas||[]).length&&!x.aptFrom&&!x.aptTo&&!Object.keys(x.days||{}).length&&!(x.gifts||[]).length&&!Object.keys(av.days||{}).length&&!(av.ideas||[]).length&&!(x.pack||[]).length&&!(x.giftIdeas||[]).length&&!(x.bf||[]).length&&!((x.jb||{}).ideas||[]).length;}
   async function connect(getRef,okMsg){
     var ref=await getRef();
     var snap=await ref.get();
@@ -1541,8 +1804,8 @@ window.TAGWERK_FIREBASE={
     return AB_PREFIX+(((n%AB_SLOTS)+AB_SLOTS)%AB_SLOTS);
   }
   function abEntry(x,dateIso){
-    var m=abMetrics(x);
-    return {datum:dateIso,apt:m.apt,booked:m.booked,gifts:m.gifts,doors:m.doors,ideas:m.ideas,pack:m.pack,gi:m.gi,bf:m.bf,jb:m.jb,score:m.score,value:JSON.stringify(x)};
+    var m=abMetrics(x),wv=x.wichtel||{};m.wi=Object.keys(wv.days||{}).length;m.score+=m.wi+(wv.ideas||[]).length;
+    return {datum:dateIso,apt:m.apt,booked:m.booked,gifts:m.gifts,doors:m.doors,ideas:m.ideas,pack:m.pack,gi:m.gi,bf:m.bf,jb:m.jb,wi:m.wi,score:m.score,value:JSON.stringify(x)};
   }
   function autoBackup(){
     try{
@@ -1569,6 +1832,7 @@ window.TAGWERK_FIREBASE={
     if(e.gi)t.push(abPl(e.gi,"Geschenkidee","Geschenkideen"));
     if(e.bf)t.push(abPl(e.bf,"Black Friday Artikel","Black Friday Artikel"));
     if(e.jb)t.push(abPl(e.jb,"Geburtstagsidee","Geburtstagsideen"));
+    if(e.wi)t.push(abPl(e.wi,"Wichteltag","Wichteltage"));
     if(e.apt&&!t.length)t.push("Ferienwohnung eingetragen");
     return t.length?t.join(", "):"Keine Einträge";
   }
@@ -1611,7 +1875,7 @@ window.TAGWERK_FIREBASE={
   }
 
   /* Version: bei jeder Änderung hier hochzählen */
-  var APP_VERSION="2.18.0",APP_DATE="2026-10-27";
+  var APP_VERSION="2.21.0",APP_DATE="2026-10-27";
   $("verInfo").textContent="Heimspiel Version "+APP_VERSION+" vom "+deDate(APP_DATE);
 
   /* Datensicherung als Datei */
