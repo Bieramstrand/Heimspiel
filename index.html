@@ -232,6 +232,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 .wnow b{display:block;font-size:16px;margin-top:3px}
 .wnow .need{display:block;font-size:13.5px;color:var(--mute);margin-top:3px}
 .wnow .ck{margin-top:8px}
+/* Wichtel Fotos */
+.wph{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.wph img,.wph .more{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--bg);display:block}
+.wph .more{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--mute)}
+.wpg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.wpg .ph{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--bg)}
+.wpg .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.wpg .ph .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:0;font-size:17px;line-height:1;cursor:pointer}
+.wpbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;width:100%}
+.pview{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+.pview.show{display:flex}
+.pview img{max-width:100%;max-height:100%;border-radius:12px}
+.pview button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;cursor:pointer}
 /* Geschenke als Kacheln pro Person */
 .gtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
 .gtile{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px;font:inherit;color:var(--ink);cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -551,6 +564,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
   </div>
 </div>
 
+<div class="pview" id="pview"><img id="pviewImg" alt="Foto"><button type="button" id="pviewClose" aria-label="Schließen">×</button></div>
+
 <div class="sheet" id="wsheet">
   <div class="box">
     <h3 id="wTitle"></h3>
@@ -559,6 +574,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
     <div id="wPick"></div>
     <label for="wNeed">Was wird gebraucht? (optional)</label>
     <input id="wNeed" type="text" placeholder="z. B. Mehl, Pinsel, kleiner Brief">
+    <label>Fotos (optional)</label>
+    <div class="wpg" id="wPhotos"></div>
+    <button type="button" class="btn ghost wpbtn" id="wPhotoBtn">📷 Foto hinzufügen</button>
+    <input type="file" id="wPhotoIn" accept="image/*" multiple class="hide">
+    <div class="note" id="wPhotoMsg" style="margin:6px 0 0"></div>
     <div class="gc" style="margin-top:12px">
       <label class="ck"><input type="checkbox" id="wDone"> Aufgebaut</label>
     </div>
@@ -1523,6 +1543,69 @@ window.TAGWERK_FIREBASE={
   function wiDateTxt(n){var d=wiDate(n);return WDL[d.getDay()].slice(0,2)+" "+pad(n)+".12.";}
   function wiToday(){return (now.getFullYear()===X.year&&now.getMonth()===11)?now.getDate():0;}
   function wiHas(e){return !!(e&&String(e.t||"").trim());}
+  function fotoUrl(id){return "/api/foto?id="+encodeURIComponent(id);}
+  function wiPhotos(e){return (e&&Array.isArray(e.photos))?e.photos:[];}
+  function wiThumbs(e){
+    var ph=wiPhotos(e);if(!ph.length)return "";
+    var show=ph.slice(0,4),more=ph.length-show.length;
+    return '<div class="wph">'+show.map(function(id){return '<img src="'+fotoUrl(id)+'" alt="Foto" loading="lazy" data-pv="'+esc(id)+'">';}).join("")+(more>0?'<span class="more">+'+more+'</span>':'')+'</div>';
+  }
+  function openPview(id){$("pviewImg").src=fotoUrl(id);$("pview").classList.add("show");}
+  $("pviewClose").onclick=function(){$("pview").classList.remove("show");$("pviewImg").removeAttribute("src");};
+  $("pview").onclick=function(e){if(e.target===$("pview"))$("pviewClose").click();};
+  function shrinkImage(file){
+    return new Promise(function(res,rej){
+      var url=URL.createObjectURL(file),img=new Image();
+      img.onload=function(){
+        var max=1600,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,max/Math.max(w,h));
+        var c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL("image/jpeg",0.82));
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("Bild konnte nicht gelesen werden"));};
+      img.src=url;
+    });
+  }
+  function uploadFoto(dataUrl){
+    return fetch("/api/foto",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({data:dataUrl})})
+      .then(function(r){return r.json().then(function(j){if(!r.ok||!j.id)throw new Error(j.error||"Hochladen fehlgeschlagen");return j.id;});});
+  }
+  function deleteFoto(id){return fetch(fotoUrl(id),{method:"DELETE"}).catch(function(){});}
+  function renderWiPhotos(){
+    var e=wi().days[wiEditDay];
+    $("wPhotos").innerHTML=wiPhotos(e).map(function(id){return '<div class="ph"><img src="'+fotoUrl(id)+'" alt="Foto" data-pv="'+esc(id)+'"><button type="button" class="x" data-pdel="'+esc(id)+'" aria-label="Foto löschen">×</button></div>';}).join("");
+  }
+  $("wPhotoBtn").onclick=function(){$("wPhotoIn").click();};
+  $("wPhotoIn").onchange=function(){
+    var files=[].slice.call($("wPhotoIn").files||[]),day=wiEditDay;$("wPhotoIn").value="";
+    if(!files.length||!day)return;
+    var done=0;$("wPhotoMsg").textContent="Lade "+files.length+(files.length===1?" Foto":" Fotos")+" hoch …";
+    $("wPhotoBtn").disabled=true;
+    files.reduce(function(p,f){
+      return p.then(function(){return shrinkImage(f).then(uploadFoto).then(function(id){
+        var w=wiW();w.days[day]=w.days[day]||{t:"",need:"",done:false};
+        w.days[day].photos=wiPhotos(w.days[day]).concat([id]);
+        done++;save();renderWi();if(wiEditDay===day)renderWiPhotos();
+      });});
+    },Promise.resolve()).then(function(){
+      $("wPhotoMsg").textContent="";
+    }).catch(function(err){
+      $("wPhotoMsg").textContent=(done?done+" hochgeladen. ":"")+"Fehler: "+err.message+". Fotos klappen nur auf heimspiel.netlify.app.";
+    }).then(function(){$("wPhotoBtn").disabled=false;});
+  };
+  $("wPhotos").addEventListener("click",function(ev){
+    var del=ev.target.closest("[data-pdel]");
+    if(del){
+      if(!confirm("Dieses Foto löschen?"))return;
+      var id=del.getAttribute("data-pdel"),w=wiW(),e=w.days[wiEditDay];if(!e)return;
+      e.photos=wiPhotos(e).filter(function(x){return x!==id;});
+      if(!String(e.t||"").trim()&&!e.photos.length)delete w.days[wiEditDay];
+      deleteFoto(id);save();renderWi();renderWiPhotos();return;
+    }
+    var v=ev.target.closest("[data-pv]");if(v)openPview(v.getAttribute("data-pv"));
+  });
+  function pvClick(ev){var v=ev.target.closest("[data-pv]");if(v){ev.stopPropagation();openPview(v.getAttribute("data-pv"));return true;}return false;}
   function renderWi(){
     var w=wi(),days=w.days,nm=wiName(),today=wiToday(),plan=0,done=0,h="",k,e;
     $("wiTitle").textContent="Wichtel "+nm;
@@ -1533,7 +1616,7 @@ window.TAGWERK_FIREBASE={
       if(has)plan++;if(isDone)done++;
       var cls="wd"+(isDone?" done":(has?" plan":""))+(k===today?" today":"")+(today&&k<today?" past":"");
       h+='<div class="'+cls+'"><span class="n">'+k+'</span><div class="m" data-wd="'+k+'"><small>'+wiDateTxt(k)+(k===today?" · Heute":"")+'</small>'+
-        (has?'<b>'+esc(e.t)+'</b>'+(e.need?'<span class="need">Braucht: '+esc(e.need)+'</span>':''):'<b class="open">Noch offen</b>')+'</div>'+
+        (has?'<b>'+esc(e.t)+'</b>'+(e.need?'<span class="need">Braucht: '+esc(e.need)+'</span>':''):'<b class="open">Noch offen</b>')+wiThumbs(e)+'</div>'+
         (has?'<label class="ck"><input type="checkbox" data-wdone="'+k+'"'+(isDone?" checked":"")+'></label>':'')+'</div>';
     }
     $("wiDays").innerHTML=h;
@@ -1543,7 +1626,7 @@ window.TAGWERK_FIREBASE={
     var nowH="";
     function box(label,n){
       var x=days[n];
-      return '<div class="wnow"><small>'+label+' · '+wiDateTxt(n)+'</small>'+(wiHas(x)?'<b>'+esc(x.t)+'</b>'+(x.need?'<span class="need">Braucht: '+esc(x.need)+'</span>':'')+'<label class="ck"><input type="checkbox" data-wdone="'+n+'"'+(x.done?" checked":"")+'> Aufgebaut</label>':'<b class="open" style="color:var(--mute);font-weight:500">Noch nichts geplant</b><div style="margin-top:8px"><button class="btn ghost small" data-wplan="'+n+'">Jetzt planen</button></div>')+'</div>';
+      return '<div class="wnow"><small>'+label+' · '+wiDateTxt(n)+'</small>'+(wiHas(x)?'<b>'+esc(x.t)+'</b>'+(x.need?'<span class="need">Braucht: '+esc(x.need)+'</span>':'')+wiThumbs(x)+'<label class="ck"><input type="checkbox" data-wdone="'+n+'"'+(x.done?" checked":"")+'> Aufgebaut</label>':'<b class="open" style="color:var(--mute);font-weight:500">Noch nichts geplant</b><div style="margin-top:8px"><button class="btn ghost small" data-wplan="'+n+'">Jetzt planen</button></div>')+'</div>';
     }
     var t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
     if(today&&today<=WI_DAYS){
@@ -1568,6 +1651,7 @@ window.TAGWERK_FIREBASE={
     wiEditDay=n;wiPickId=null;
     $("wTitle").textContent="Tag "+n+" · "+WDL[wiDate(n).getDay()]+", "+pad(n)+".12.";
     $("wText").value=e.t||"";$("wNeed").value=e.need||"";$("wDone").checked=!!e.done;
+    $("wPhotoMsg").textContent="";renderWiPhotos();
     var ideas=wi().ideas;
     $("wPick").innerHTML=ideas.length?'<div class="mute" style="margin-top:8px">Aus den Ideen übernehmen</div><div class="chips">'+ideas.map(function(x){return '<button type="button" class="sug" data-wpick="'+x.id+'">'+esc(x.t)+'</button>';}).join("")+'</div>':"";
     $("wsheet").classList.add("show");
@@ -1585,6 +1669,7 @@ window.TAGWERK_FIREBASE={
   (function(){var v=null;try{v=localStorage.getItem("heimspiel_adv_view");}catch(e){}if(v==="wi")document.querySelector('#advSeg [data-v="wi"]').click();})();
   $("wiName").onchange=function(){wiW().name=$("wiName").value.trim();save();renderWi();};
   $("wiDays").addEventListener("click",function(ev){
+    if(pvClick(ev))return;
     var t=ev.target.closest("[data-wd]");if(t)wiOpen(+t.getAttribute("data-wd"));
   });
   function wiDoneChange(ev){
@@ -1594,7 +1679,7 @@ window.TAGWERK_FIREBASE={
   }
   $("wiDays").addEventListener("change",wiDoneChange);
   $("wiNow").addEventListener("change",wiDoneChange);
-  $("wiNow").addEventListener("click",function(ev){var b=ev.target.closest("[data-wplan]");if(b)wiOpen(+b.getAttribute("data-wplan"));});
+  $("wiNow").addEventListener("click",function(ev){if(pvClick(ev))return;var b=ev.target.closest("[data-wplan]");if(b)wiOpen(+b.getAttribute("data-wplan"));});
   $("wPick").addEventListener("click",function(ev){
     var b=ev.target.closest("[data-wpick]");if(!b)return;
     var it=wi().ideas.filter(function(x){return x.id===b.getAttribute("data-wpick");})[0];if(!it)return;
@@ -1603,9 +1688,11 @@ window.TAGWERK_FIREBASE={
   });
   $("wSave").onclick=function(){
     var w=wiW(),t=$("wText").value.trim();
-    if(!t){delete w.days[wiEditDay];}
+    var ph=wiPhotos(w.days[wiEditDay]);
+    if(!t&&!ph.length){delete w.days[wiEditDay];}
     else{
       w.days[wiEditDay]={t:t,need:$("wNeed").value.trim(),done:$("wDone").checked};
+      if(ph.length)w.days[wiEditDay].photos=ph;
       if(wiPickId&&t===(w.ideas.filter(function(x){return x.id===wiPickId;})[0]||{}).t)w.ideas=w.ideas.filter(function(x){return x.id!==wiPickId;});
     }
     save();wiClose();renderWi();
@@ -1614,7 +1701,9 @@ window.TAGWERK_FIREBASE={
   $("wsheet").onclick=function(ev){if(ev.target===$("wsheet"))wiClose();};
   $("wClear").onclick=function(){
     var w=wiW();
-    if(wiHas(w.days[wiEditDay])&&!confirm("Tag "+wiEditDay+" leeren?"))return;
+    var ph=wiPhotos(w.days[wiEditDay]);
+    if((wiHas(w.days[wiEditDay])||ph.length)&&!confirm("Tag "+wiEditDay+" leeren?"+(ph.length?" Die Fotos werden auch gelöscht.":"")))return;
+    ph.forEach(deleteFoto);
     delete w.days[wiEditDay];save();wiClose();renderWi();
   };
   function wiAddIdea(t){
@@ -1633,7 +1722,8 @@ window.TAGWERK_FIREBASE={
     var n=parseInt(r,10);
     if(!(n>=1&&n<=WI_DAYS)){alert("Bitte eine Zahl von 1 bis "+WI_DAYS+" eingeben.");return;}
     if(wiHas(w.days[n])&&!confirm("Tag "+n+" ist schon geplant mit: "+w.days[n].t+". Überschreiben?"))return;
-    w.days[n]={t:idea.t,need:"",done:false};
+    var keep=wiPhotos(w.days[n]);
+    w.days[n]={t:idea.t,need:"",done:false};if(keep.length)w.days[n].photos=keep;
     w.ideas=w.ideas.filter(function(x){return x.id!==idea.id;});
     save();renderWi();
   });
@@ -1875,7 +1965,7 @@ window.TAGWERK_FIREBASE={
   }
 
   /* Version: bei jeder Änderung hier hochzählen */
-  var APP_VERSION="2.21.0",APP_DATE="2026-10-27";
+  var APP_VERSION="2.22.0",APP_DATE="2026-10-27";
   $("verInfo").textContent="Heimspiel Version "+APP_VERSION+" vom "+deDate(APP_DATE);
 
   /* Datensicherung als Datei */
