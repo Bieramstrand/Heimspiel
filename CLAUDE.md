@@ -19,3 +19,6 @@ Die Seite läuft auf heimspiel.netlify.app und wird aus `main` veröffentlicht.
 `netlify/functions/preis.mjs` fragt bei Perplexity Artikelname und Preis ab
 (erreichbar unter `/api/preis`, nur von heimspiel.netlify.app aus). Der Schlüssel
 liegt bei Netlify in der Umgebungsvariable `PERPLEXITY_API_KEY`, niemals im Code.
+`netlify/functions/foto.mjs` speichert Fotos (zum Beispiel vom Wichtel) in Netlify Blobs
+(Store `heimspiel-fotos`, erreichbar unter `/api/foto`). In Firebase stehen nur die Foto IDs,
+weil das Dokument höchstens 1 MB groß sein darf.
