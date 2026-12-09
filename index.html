@@ -232,6 +232,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 .wnow b{display:block;font-size:16px;margin-top:3px}
 .wnow .need{display:block;font-size:13.5px;color:var(--mute);margin-top:3px}
 .wnow .ck{margin-top:8px}
+/* Geschenke als Kacheln pro Person */
+.gtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.gtile{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px;font:inherit;color:var(--ink);cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:3px}
+.gtile:active{opacity:.7}
+.gtile .n{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtile .x{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtile .chip{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;margin-top:6px;background:var(--card);color:var(--mute)}
+.gtile .chip.part{background:var(--bfast);color:var(--bfastink)}
+.gtile .chip.ok{background:var(--free);color:var(--freeink)}
+.gtile.done .n{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -525,6 +535,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
     <div class="row" style="margin-top:16px">
       <button class="btn" id="dSave">Termin hinzufügen</button>
       <button class="btn ghost" id="dCancel">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="gsheet">
+  <div class="box">
+    <h3 id="gsTitle"></h3>
+    <div class="note" id="gsSum" style="margin:0 0 6px"></div>
+    <div id="gsList"></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="gsAdd">Geschenk hinzufügen</button>
+      <button class="btn ghost" id="gsClose">Schließen</button>
     </div>
   </div>
 </div>
@@ -824,33 +846,53 @@ window.TAGWERK_FIREBASE={
     $("giftSum").textContent=n?(bought+" von "+n+" gekauft, "+wrapped+" eingepackt"+(sum?". Geschätzte Kosten: "+eur(sum):"")):"Noch keine Geschenke auf der Liste.";
     $("gPersonList").innerHTML=uniq(g.map(function(x){return x.person;}).concat([advName()],people(),(X.giftIdeas||[]).map(function(x){return x.person;}))).map(function(v){return '<option value="'+esc(v)+'">';}).join("");
     $("gFromList").innerHTML=uniq(g.map(function(x){return x.from;}).concat((X.giftIdeas||[]).map(function(x){return x.from;}))).map(function(v){return '<option value="'+esc(v)+'">';}).join("");
-    var key=function(x){return gs==="from"?(x.from||"Von uns"):(x.person||"Ohne Name");};
-    var list=g.filter(function(x){
-      if(gf==="buy")return !x.bought;
-      if(gf==="wrap")return x.bought&&!x.wrapped;
-      return true;
-    }).sort(function(a,b){
-      var ka=key(a).toLowerCase(),kb=key(b).toLowerCase();
-      if(ka!==kb)return ka<kb?-1:1;
-      var na=(gs==="from"?a.person:a.name||"").toLowerCase(),nb=(gs==="from"?b.person:b.name||"").toLowerCase();
-      return na<nb?-1:na>nb?1:0;
-    });
-    var h="",last=null;
-    list.forEach(function(x){
-      var k=key(x);
-      if(k!==last){h+='<div class="gp">'+(gs==="from"&&k!=="Von uns"?"Von ":"")+esc(k)+'</div>';last=k;}
-      var parts=[];
-      if(gs==="from")parts.push("Für "+(x.person||"Ohne Name"));
-      else if(x.from)parts.push("Von "+x.from);
-      if(x.price)parts.push(eur(x.price));
-      h+='<div class="gift'+(x.bought&&x.wrapped?" done":"")+'"><div class="gh"><div class="m"><b>'+esc(x.name)+'</b>'+(parts.length?'<small>'+esc(parts.join(" · "))+'</small>':'')+'</div><button class="btn ghost small" data-gedit="'+x.id+'">Ändern</button><button class="x" data-gdel="'+x.id+'" aria-label="Löschen">×</button></div>'+
-        '<div class="gc"><label class="ck"><input type="checkbox" data-g="bought" data-id="'+x.id+'"'+(x.bought?" checked":"")+'> Gekauft</label>'+
-        '<label class="ck"><input type="checkbox" data-g="wrapped" data-id="'+x.id+'"'+(x.wrapped?" checked":"")+'> Eingepackt</label></div></div>';
-    });
-    if(!list.length&&n)h='<div class="empty">'+(gf==="buy"?"Alles gekauft.":"Nichts mehr zu verpacken.")+'</div>';
-    $("giftList").innerHTML=h;
+    var groups={},order=[];
+    g.forEach(function(x){var k=(x.person||"").trim()||"Ohne Name",lk=k.toLowerCase();if(!groups[lk]){groups[lk]={name:k,items:[]};order.push(lk);}groups[lk].items.push(x);});
+    order.sort(function(a,b){return a<b?-1:a>b?1:0;});
+    var h=order.map(function(lk){
+      var gr=groups[lk],it=gr.items,c=it.length,b=it.filter(function(x){return x.bought;}).length,w=it.filter(function(x){return x.wrapped;}).length;
+      var chip,cls;
+      if(w===c){chip="Fertig";cls="ok";}
+      else if(b===c){chip=(c-w)+" zu verpacken";cls="part";}
+      else if(b>0){chip=b+" von "+c+" gekauft";cls="part";}
+      else{chip=c===1?"Zu kaufen":c+" zu kaufen";cls="";}
+      return '<button type="button" class="gtile'+(w===c?" done":"")+'" data-gp="'+esc(lk)+'"><span class="n">'+esc(gr.name)+'</span><span class="x">'+esc(it.map(function(x){return x.name;}).join(", "))+'</span><span class="chip '+cls+'">'+chip+'</span></button>';
+    }).join("");
+    $("giftList").innerHTML=h?'<div class="gtiles">'+h+'</div>':"";
+    if(gsOpen)renderGs();
     renderGiftIdeas();
   }
+  var gsOpen=null;
+  function gsItems(){return gifts().filter(function(x){return ((x.person||"").trim()||"Ohne Name").toLowerCase()===gsOpen;});}
+  function renderGs(){
+    var it=gsItems();
+    if(!it.length){gsClose();return;}
+    var nm=(it[0].person||"").trim()||"Ohne Name",b=it.filter(function(x){return x.bought;}).length,w=it.filter(function(x){return x.wrapped;}).length;
+    var sum=it.reduce(function(a,x){return a+(x.price||0);},0);
+    $("gsTitle").textContent=nm;
+    $("gsSum").textContent=it.length+(it.length===1?" Geschenk":" Geschenke")+", "+b+" gekauft, "+w+" eingepackt"+(sum?". "+eur(sum):"");
+    $("gsAdd").textContent="Geschenk für "+nm;
+    $("gsList").innerHTML=it.map(function(x){
+      var parts=[];if(x.from)parts.push("Von "+x.from);if(x.price)parts.push(eur(x.price));
+      return '<div class="gift'+(x.bought&&x.wrapped?" done":"")+'"><div class="gh"><div class="m"><b>'+esc(x.name)+'</b>'+(parts.length?'<small>'+esc(parts.join(" · "))+'</small>':'')+'</div><button class="btn ghost small" data-gedit="'+x.id+'">Ändern</button><button class="x" data-gdel="'+x.id+'" aria-label="Löschen">×</button></div>'+
+        '<div class="gc"><label class="ck"><input type="checkbox" data-g="bought" data-id="'+x.id+'"'+(x.bought?" checked":"")+'> Gekauft</label>'+
+        '<label class="ck"><input type="checkbox" data-g="wrapped" data-id="'+x.id+'"'+(x.wrapped?" checked":"")+'> Eingepackt</label></div></div>';
+    }).join("");
+  }
+  function gsClose(){gsOpen=null;$("gsheet").classList.remove("show");}
+  $("giftList").addEventListener("click",function(e){
+    var t=e.target.closest("[data-gp]");if(!t)return;
+    gsOpen=t.getAttribute("data-gp");renderGs();$("gsheet").classList.add("show");
+  });
+  $("gsClose").onclick=gsClose;
+  $("gsheet").onclick=function(e){if(e.target===$("gsheet"))gsClose();};
+  $("gsAdd").onclick=function(){
+    var it=gsItems(),nm=it.length?(it[0].person||""):"";
+    gsClose();if(typeof gForm==="function")gForm(null);
+    $("gPerson").value=nm;$("gName").value="";$("gPrice").value="";
+    try{$("gName").scrollIntoView({behavior:"smooth",block:"center"});}catch(err){}
+    $("gName").focus();
+  };
   var _rx=renderX;
   renderX=function(){_rx();renderGifts();};
   function gForm(x){
@@ -881,7 +923,7 @@ window.TAGWERK_FIREBASE={
     gEdit=null;$("gPerson").value="";$("gFrom").value="";$("gName").value="";$("gPrice").value="";
     $("gAdd").textContent="Geschenk hinzufügen";$("gCancel").classList.add("hide");
   };
-  $("giftList").addEventListener("change",function(e){
+  $("gsList").addEventListener("change",function(e){
     var t=e.target;if(!t.getAttribute("data-g"))return;
     var it=gifts().filter(function(x){return x.id===t.getAttribute("data-id");})[0];if(!it)return;
     var k=t.getAttribute("data-g");
@@ -890,11 +932,11 @@ window.TAGWERK_FIREBASE={
     if(k==="bought"&&!t.checked)it.wrapped=false;
     save();renderGifts();
   });
-  $("giftList").addEventListener("click",function(e){
+  $("gsList").addEventListener("click",function(e){
     var ed=e.target.closest("[data-gedit]");
     if(ed){
       var it=gifts().filter(function(x){return x.id===ed.getAttribute("data-gedit");})[0];
-      if(it){gForm(it);$("gName").scrollIntoView({behavior:"smooth",block:"center"});}
+      if(it){gsClose();gForm(it);$("gName").scrollIntoView({behavior:"smooth",block:"center"});}
       return;
     }
     var t=e.target.closest("[data-gdel]");if(!t)return;
@@ -1833,7 +1875,7 @@ window.TAGWERK_FIREBASE={
   }
 
   /* Version: bei jeder Änderung hier hochzählen */
-  var APP_VERSION="2.20.0",APP_DATE="2026-10-27";
+  var APP_VERSION="2.21.0",APP_DATE="2026-10-27";
   $("verInfo").textContent="Heimspiel Version "+APP_VERSION+" vom "+deDate(APP_DATE);
 
   /* Datensicherung als Datei */
