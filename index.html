@@ -227,6 +227,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 .wd .m b.open{color:var(--mute);font-weight:500;font-style:italic}
 .wd .m .need{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .wd.done .m b{text-decoration:line-through;color:var(--mute)}
+/* Termin im Bearbeiten hervorheben */
+#dItems .tx.editing{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:12px;padding-left:10px;padding-right:6px}
+#dItems .tx.editing [data-ie]{visibility:hidden}
 /* Wichtel Fotos */
 .wph{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .wph img,.wph .more{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--bg);display:block}
@@ -528,13 +531,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
       <option value="free">Notiz, Tag bleibt frei</option>
     </select>
     <div class="row">
+      <div><label for="dDate">Tag</label><input id="dDate" type="date"></div>
       <div><label for="dTime">Uhrzeit (optional)</label><input id="dTime" type="time"></div>
-      <div style="flex:2"><label for="dText">Wer oder was?</label><input id="dText" type="text" placeholder="z. B. Oma und Opa, Mittagessen"></div>
     </div>
+    <label for="dText">Wer oder was?</label>
+    <input id="dText" type="text" placeholder="z. B. Oma und Opa, Mittagessen">
+    <div class="note" id="dMoveNote" style="margin:6px 0 0"></div>
     <div class="row" style="margin-top:16px">
       <button class="btn" id="dSave">Termin hinzufügen</button>
       <button class="btn ghost" id="dCancel">Schließen</button>
     </div>
+    <div style="margin-top:10px"><button class="btn ghost small hide" id="dEditCancel">Ändern abbrechen</button></div>
   </div>
 </div>
 
@@ -730,13 +737,17 @@ window.TAGWERK_FIREBASE={
     sel.value=it?it.st:"visit";
     $("dTime").value=it?(it.time||""):"";
     $("dText").value=it?(it.t||""):"";
+    $("dDate").value=editDay||"";
+    $("dMoveNote").textContent="";
     $("dFormTitle").textContent=it?"Termin ändern":"Neuer Termin";
     $("dSave").textContent=it?"Änderung speichern":"Termin hinzufügen";
+    $("dEditCancel").classList.toggle("hide",!it);
+    [].forEach.call(document.querySelectorAll("#dItems .tx"),function(r){r.classList.toggle("editing",!!it&&r.getAttribute("data-row")===it.id);});
   }
   function renderDayItems(){
     var items=sortItems(itemsOf(X.days[editDay]));
     $("dItems").innerHTML=items.length?items.map(function(i){
-      return '<div class="tx"><div class="m"><b>'+(i.time?esc(i.time)+' Uhr · ':'')+esc(i.t||itemLabel(i.st))+'</b><small>'+itemLabel(i.st)+'</small></div><button class="btn ghost small" data-ie="'+i.id+'">Ändern</button><button class="x" data-idel="'+i.id+'" aria-label="Löschen">×</button></div>';
+      return '<div class="tx'+(editItem===i.id?" editing":"")+'" data-row="'+i.id+'"><div class="m"><b>'+(i.time?esc(i.time)+' Uhr · ':'')+esc(i.t||itemLabel(i.st))+'</b><small>'+itemLabel(i.st)+'</small></div><button class="btn ghost small" data-ie="'+i.id+'">Ändern</button><button class="x" data-idel="'+i.id+'" aria-label="Löschen">×</button></div>';
     }).join(""):'<div class="empty">Noch kein Termin an diesem Tag.</div>';
   }
   function openDay(s){
@@ -746,6 +757,11 @@ window.TAGWERK_FIREBASE={
     $("sheet").classList.add("show");
   }
   $("dCancel").onclick=function(){$("sheet").classList.remove("show");};
+  $("dEditCancel").onclick=function(){setForm(null);};
+  $("dDate").addEventListener("change",function(){
+    var v=$("dDate").value;
+    $("dMoveNote").textContent=v&&v!==editDay?(editItem?"Der Termin wird auf ":"Der Termin kommt auf ")+longDate(v)+parse(v).getFullYear()+(editItem?" verschoben.":"."):"";
+  });
   $("sheet").onclick=function(e){if(e.target===$("sheet"))$("sheet").classList.remove("show");};
   $("dItems").addEventListener("click",function(ev){
     var del=ev.target.closest("[data-idel]"),ed=ev.target.closest("[data-ie]"),items=itemsOf(X.days[editDay]).map(function(i){return Object.assign({},i);});
@@ -756,16 +772,28 @@ window.TAGWERK_FIREBASE={
       save();renderX();renderDayItems();
     }else if(ed){
       var it=items.filter(function(i){return i.id===ed.getAttribute("data-ie");})[0];
-      if(it)setForm(it);
+      if(it){setForm(it);try{$("dFormTitle").scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}$("dText").focus({preventScroll:true});}
     }
   });
   $("dSave").onclick=function(){
     var items=itemsOf(X.days[editDay]).map(function(i){return Object.assign({},i);});
     var st=$("dState").value,tm=$("dTime").value,t=$("dText").value.trim();
+    var target=$("dDate").value||editDay;
     if(st==="free"&&!t){$("dText").focus();return;}
-    if(editItem){items.forEach(function(i){if(i.id===editItem){i.st=st;i.time=tm;i.t=t;}});}
-    else items.push({id:newId(),st:st,time:tm,t:t});
-    commitDay(editDay,items);
+    if(target===editDay){
+      if(editItem){items.forEach(function(i){if(i.id===editItem){i.st=st;i.time=tm;i.t=t;}});}
+      else items.push({id:newId(),st:st,time:tm,t:t});
+      commitDay(editDay,items);
+    }else{
+      var id=editItem||newId();
+      if(editItem)commitDay(editDay,items.filter(function(i){return i.id!==editItem;}));
+      var tItems=itemsOf(X.days[target]).map(function(i){return Object.assign({},i);});
+      tItems.push({id:id,st:st,time:tm,t:t});
+      commitDay(target,tItems);
+      editDay=target;
+      $("sheetTitle").textContent=longDate(target)+parse(target).getFullYear();
+    }
+    editItem=null;
     save();renderX();renderDayItems();setForm(null);
   };
 
@@ -1930,7 +1958,7 @@ window.TAGWERK_FIREBASE={
   }
 
   /* Version: bei jeder Änderung hier hochzählen */
-  var APP_VERSION="2.22.1",APP_DATE="2026-10-27";
+  var APP_VERSION="2.23.0",APP_DATE="2026-10-27";
   $("verInfo").textContent="Heimspiel Version "+APP_VERSION+" vom "+deDate(APP_DATE);
 
   /* Datensicherung als Datei */
